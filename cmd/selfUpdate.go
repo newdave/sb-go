@@ -103,7 +103,7 @@ func doSelfUpdate(ctx context.Context, runner *spinners.Runner, autoUpdate bool,
 		fmt.Println("Debug: Starting self-update process")
 		fmt.Printf("Debug: Current version: %s\n", runtime.Version)
 		fmt.Printf("Debug: Current git commit: %s\n", runtime.GitCommit)
-		fmt.Printf("Debug: Looking for updates in repository: saltyorg/sb-go\n")
+		fmt.Printf("Debug: Looking for updates in repository: %s\n", constants.SelfUpdateRepoSlug)
 		fmt.Printf("Debug: Auto-update mode: %t\n", autoUpdate)
 		//selfupdate.EnableLog()
 	}
@@ -138,7 +138,7 @@ func doSelfUpdate(ctx context.Context, runner *spinners.Runner, autoUpdate bool,
 		return false, fmt.Errorf("error creating updater: %w", err)
 	}
 
-	latest, found, err := updater.DetectLatest(ctx, selfupdate.ParseSlug("saltyorg/sb-go"))
+	latest, found, err := updater.DetectLatest(ctx, selfupdate.ParseSlug(constants.SelfUpdateRepoSlug))
 	if err != nil {
 		if verbose {
 			fmt.Printf("Debug: Error checking for updates: %v\n", err)

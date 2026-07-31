@@ -32,9 +32,13 @@ const (
 	SupportedUbuntuReleases = "22.04,24.04,26.04"
 	// RuntimeSupportedUbuntuReleases gates running sb at all.
 	RuntimeSupportedUbuntuReleases = "20.04,22.04,24.04,26.04"
-	DockerControllerServiceFile    = "/etc/systemd/system/saltbox_managed_docker_controller.service"
-	DockerControllerAPIURL         = "http://127.0.0.1:3377"
-	SVMVersionProxyURL             = "https://svm.saltbox.dev/version"
+	// SelfUpdateRepoSlug is the repository self-update pulls releases from. It
+	// must track wherever this build is released, or a fork will replace itself
+	// with an upstream binary on the next update.
+	SelfUpdateRepoSlug          = "newdave/sb-go"
+	DockerControllerServiceFile = "/etc/systemd/system/saltbox_managed_docker_controller.service"
+	DockerControllerAPIURL      = "http://127.0.0.1:3377"
+	SVMVersionProxyURL          = "https://svm.saltbox.dev/version"
 )
 
 // These paths are configurable based on server_appdata_path from inventory.
