@@ -26,10 +26,15 @@ const (
 	AnsibleRequirementsPath           = "/srv/git/saltbox/requirements/requirements-saltbox.txt"
 	AnsibleVenvPythonVersion          = "3.12"
 	PythonInstallDir                  = "/srv/python"
-	SupportedUbuntuReleases           = "22.04,24.04"
-	DockerControllerServiceFile       = "/etc/systemd/system/saltbox_managed_docker_controller.service"
-	DockerControllerAPIURL            = "http://127.0.0.1:3377"
-	SVMVersionProxyURL                = "https://svm.saltbox.dev/version"
+	// SupportedUbuntuReleases gates a fresh install. It is deliberately
+	// narrower than RuntimeSupportedUbuntuReleases: 20.04 hosts may still run
+	// sb commands, but may no longer install.
+	SupportedUbuntuReleases = "22.04,24.04,26.04"
+	// RuntimeSupportedUbuntuReleases gates running sb at all.
+	RuntimeSupportedUbuntuReleases = "20.04,22.04,24.04,26.04"
+	DockerControllerServiceFile    = "/etc/systemd/system/saltbox_managed_docker_controller.service"
+	DockerControllerAPIURL         = "http://127.0.0.1:3377"
+	SVMVersionProxyURL             = "https://svm.saltbox.dev/version"
 )
 
 // These paths are configurable based on server_appdata_path from inventory.
@@ -58,7 +63,12 @@ func AnsibleVenvPythonPath() string {
 	return filepath.Join(AnsibleVenvPath, "venv", "bin", fmt.Sprintf("python%s", AnsibleVenvPythonVersion))
 }
 
-// GetSupportedUbuntuReleases returns a slice of supported Ubuntu release codenames.
+// GetSupportedUbuntuReleases returns the Ubuntu versions a fresh install supports.
 func GetSupportedUbuntuReleases() []string {
 	return strings.Split(SupportedUbuntuReleases, ",")
+}
+
+// GetRuntimeSupportedUbuntuReleases returns the Ubuntu versions sb will run on.
+func GetRuntimeSupportedUbuntuReleases() []string {
+	return strings.Split(RuntimeSupportedUbuntuReleases, ",")
 }

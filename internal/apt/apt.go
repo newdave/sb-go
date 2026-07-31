@@ -227,11 +227,19 @@ func UpdatePackageLists(ctx context.Context, verbose bool) func() error {
 	}
 }
 
+// Release matchers. Jammy uses the legacy one-line sources.list format, while
+// Noble and later ship a deb822 ubuntu.sources and are configured alike.
+var (
+	jammyRegex  = regexp.MustCompile(`(jammy)$`)
+	deb822Regex = regexp.MustCompile(`(noble|resolute)$`)
+)
+
 // AddAptRepositories configures the system's apt repositories based on the Ubuntu release codename.
 // It first retrieves the current Ubuntu codename using "lsb_release -sc".
 // Then it resets the repository configuration by removing and recreating the "/etc/apt/sources.list.d/" directory.
-// Depending on the codename (e.g., matching "jammy" or "noble"), it adds a predefined list of repository entries
-// to the main sources file ("/etc/apt/sources.list") using the helper function addRepo.
+// Depending on the codename, it either adds legacy one-line repository entries
+// to the main sources file ("/etc/apt/sources.list") using the helper function addRepo,
+// or relies on the release's deb822 ubuntu.sources.
 // If the release codename is unsupported or any step fails, an error is returned.
 // The context parameter is used for external command execution but not for local file I/O
 // operations, as Go's standard library does not provide context-aware file operations.
@@ -255,11 +263,7 @@ func AddAptRepositories(ctx context.Context, verbose bool) error {
 
 	sourcesFile := "/etc/apt/sources.list"
 
-	// Define regex patterns to identify specific Ubuntu releases.
-	jammyRegex := regexp.MustCompile(`(jammy)$`)
-	nobleRegex := regexp.MustCompile(`(noble)$`)
-
-	// Remove repository configuration files, but preserve ubuntu.sources on Noble
+	// Remove repository configuration files, but preserve ubuntu.sources on deb822 releases
 	sourcesDir := "/etc/apt/sources.list.d/"
 	if verbose {
 		fmt.Printf("Cleaning up existing repository configuration files in %s\n", sourcesDir)
@@ -272,10 +276,10 @@ func AddAptRepositories(ctx context.Context, verbose bool) error {
 	removedCount := 0
 	for _, entry := range entries {
 		filePath := filepath.Join(sourcesDir, entry.Name())
-		// On Noble, skip deleting ubuntu.sources
-		if nobleRegex.MatchString(release) && entry.Name() == "ubuntu.sources" {
+		// On deb822 releases, skip deleting ubuntu.sources
+		if deb822Regex.MatchString(release) && entry.Name() == "ubuntu.sources" {
 			if verbose {
-				fmt.Printf("  Preserving %s (required for Noble)\n", entry.Name())
+				fmt.Printf("  Preserving %s (required for %s)\n", entry.Name(), release)
 			}
 			continue
 		}
@@ -313,11 +317,11 @@ func AddAptRepositories(ctx context.Context, verbose bool) error {
 		if verbose {
 			fmt.Printf("Successfully configured %d repositories in %s\n", len(repos), sourcesFile)
 		}
-	} else if nobleRegex.MatchString(release) {
+	} else if deb822Regex.MatchString(release) {
 		if verbose {
 			fmt.Printf("Configuring repositories for Ubuntu %s (using DEB822 format)\n", release)
 		}
-		// On Noble, check if the existing ubuntu.sources uses the official archive
+		// Check if the existing ubuntu.sources uses the official archive
 		ubuntuSourcesFile := filepath.Join(sourcesDir, "ubuntu.sources")
 		if verbose {
 			fmt.Printf("Checking existing mirror configuration in %s\n", ubuntuSourcesFile)
@@ -351,7 +355,7 @@ func AddAptRepositories(ctx context.Context, verbose bool) error {
 			archiveSourcesFile := filepath.Join(sourcesDir, "ubuntu-archive.sources")
 
 			// Create DEB822 format content for official Ubuntu archives
-			deb822Content := buildNobleSourcesContent(release)
+			deb822Content := buildDeb822SourcesContent(release)
 
 			if verbose {
 				fmt.Println("\nWriting ubuntu-archive.sources with content:")
@@ -380,9 +384,10 @@ func AddAptRepositories(ctx context.Context, verbose bool) error {
 	return nil
 }
 
-// buildNobleSourcesContent generates DEB822 format content for Noble Ubuntu archives.
+// buildDeb822SourcesContent generates DEB822 format content for Ubuntu archives
+// on releases that use that format (Noble and later).
 // It returns a properly formatted .sources file content string.
-func buildNobleSourcesContent(release string) string {
+func buildDeb822SourcesContent(release string) string {
 	return fmt.Sprintf(
 		"Types: deb\n"+
 			"URIs: http://archive.ubuntu.com/ubuntu/\n"+

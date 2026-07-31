@@ -7,12 +7,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/saltyorg/sb-go/internal/constants"
 	"github.com/saltyorg/sb-go/internal/signals"
 )
 
 func TestMainPackageStructure(t *testing.T) {
 	t.Run("verify supported versions", func(t *testing.T) {
-		supportedVersions := []string{"20.04", "22.04", "24.04"}
+		supportedVersions := constants.GetRuntimeSupportedUbuntuReleases()
 
 		if len(supportedVersions) == 0 {
 			t.Error("Supported versions should not be empty")
@@ -229,11 +230,16 @@ func TestUbuntuVersionValidation(t *testing.T) {
 		{
 			name:    "Ubuntu 26.04",
 			version: "26.04",
+			valid:   true,
+		},
+		{
+			name:    "Ubuntu 28.04",
+			version: "28.04",
 			valid:   false,
 		},
 	}
 
-	supportedVersions := []string{"20.04", "22.04", "24.04"}
+	supportedVersions := constants.GetRuntimeSupportedUbuntuReleases()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -337,7 +343,7 @@ func TestMainFlowStructure(t *testing.T) {
 			_ = args // Would be used in relaunch
 		} else {
 			// Root - would proceed with normal execution
-			supportedVersions := []string{"20.04", "22.04", "24.04"}
+			supportedVersions := constants.GetRuntimeSupportedUbuntuReleases()
 			if len(supportedVersions) == 0 {
 				t.Error("Supported versions should be defined")
 			}

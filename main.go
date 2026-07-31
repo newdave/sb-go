@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/saltyorg/sb-go/cmd"
+	"github.com/saltyorg/sb-go/internal/constants"
 	"github.com/saltyorg/sb-go/internal/signals"
 	"github.com/saltyorg/sb-go/internal/ubuntu"
 	"github.com/saltyorg/sb-go/internal/utils"
@@ -65,7 +66,7 @@ func main() {
 		os.Exit(exitCode)
 	}
 
-	supportedVersions := []string{"20.04", "22.04", "24.04"}
+	supportedVersions := constants.GetRuntimeSupportedUbuntuReleases()
 
 	if err := ubuntu.CheckSupport(supportedVersions); err != nil {
 		fmt.Println(err)
